@@ -62,44 +62,48 @@ public class LoggingInterceptor implements HandlerInterceptor {
     }
 
     private void logRequest(HttpServletRequest request) {
-        StringBuilder logMessage = new StringBuilder("\n========== REQUEST ==========\n");
-        logMessage.append(String.format("URI: %s %s\n", request.getMethod(), request.getRequestURI()));
+        StringBuilder logMessage = new StringBuilder("[REQUEST] ");
+        logMessage.append("method=").append(request.getMethod());
+        logMessage.append(" uri=").append(request.getRequestURI());
 
         // 쿼리 스트링
         if (request.getQueryString() != null) {
-            logMessage.append(String.format("Query String: %s\n", request.getQueryString()));
+            logMessage.append(" query=").append(request.getQueryString());
         }
 
         // 헤더
         Map<String, String> headers = getHeaders(request);
         if (!headers.isEmpty()) {
-            logMessage.append("Headers:\n");
-            headers.forEach((key, value) -> logMessage.append(String.format("  %s: %s\n", key, value)));
+            logMessage.append(" headers={");
+            headers.forEach((key, value) -> logMessage.append(key).append("=").append(value).append(", "));
+            logMessage.setLength(logMessage.length() - 2); // 마지막 ", " 제거
+            logMessage.append("}");
         }
 
         // 요청 본문
         String requestBody = getRequestBody(request);
         if (requestBody != null && !requestBody.isEmpty()) {
-            logMessage.append(String.format("Body: %s\n", truncate(requestBody)));
+            String sanitizedBody = requestBody.replace("\n", " ").replace("\r", "");
+            logMessage.append(" body=").append(truncate(sanitizedBody));
         }
 
-        logMessage.append("============================");
         log.info(logMessage.toString());
     }
 
     private void logResponse(HttpServletRequest request, HttpServletResponse response, long duration) {
-        StringBuilder logMessage = new StringBuilder("\n========== RESPONSE ==========\n");
-        logMessage.append(String.format("URI: %s %s\n", request.getMethod(), request.getRequestURI()));
-        logMessage.append(String.format("Status: %d\n", response.getStatus()));
-        logMessage.append(String.format("Duration: %d ms\n", duration));
+        StringBuilder logMessage = new StringBuilder("[RESPONSE] ");
+        logMessage.append("method=").append(request.getMethod());
+        logMessage.append(" uri=").append(request.getRequestURI());
+        logMessage.append(" status=").append(response.getStatus());
+        logMessage.append(" duration=").append(duration).append("ms");
 
         // 응답 본문
         String responseBody = getResponseBody(response);
         if (responseBody != null && !responseBody.isEmpty()) {
-            logMessage.append(String.format("Body: %s\n", truncate(responseBody)));
+            String sanitizedBody = responseBody.replace("\n", " ").replace("\r", "");
+            logMessage.append(" body=").append(truncate(sanitizedBody));
         }
 
-        logMessage.append("=============================");
         log.info(logMessage.toString());
     }
 

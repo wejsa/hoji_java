@@ -66,6 +66,19 @@ hoji:
     max-body-length: 1000
     enabled: true
 
+  # HTTP Client 설정
+  http-client:
+    web-client:
+      max-connections: 100
+      max-idle-time-seconds: 20
+      max-life-time-seconds: 60
+      pending-acquire-timeout-seconds: 60
+      evict-in-background-seconds: 120
+      response-timeout-seconds: 30
+    rest-template:
+      connect-timeout-seconds: 5
+      read-timeout-seconds: 30
+
 # Swagger 설정
 springdoc:
   api-docs:
