@@ -6,8 +6,8 @@ JAVA + Spring Boot 기반 백엔드 베이스 프로젝트
 
 ### Core
 - **Java**: 21 (LTS)
-- **Spring Boot**: 3.4.0
-- **Gradle**: 8.11
+- **Spring Boot**: 3.3.5
+- **Gradle**: 8.11 (Groovy DSL)
 - **Architecture**: Hexagonal Architecture (Ports & Adapters)
 
 ### Database & ORM
@@ -21,11 +21,11 @@ JAVA + Spring Boot 기반 백엔드 베이스 프로젝트
 - **Redis**: 캐시 및 세션 저장소
 
 ### HTTP Client
-- **WebClient**: 비동기 HTTP 클라이언트
-- **RestTemplate**: 동기 HTTP 클라이언트
+- **WebClient**: 비동기 HTTP 클라이언트 (Properties 기반 설정)
+- **RestTemplate**: 동기 HTTP 클라이언트 (Properties 기반 설정)
 
 ### Logging
-- **Java 친화적 로깅
+- **1라인 로깅**: 터미널 모니터링 최적화
 - **Logback**: 로깅 프레임워크
 
 ### Documentation
@@ -33,25 +33,24 @@ JAVA + Spring Boot 기반 백엔드 베이스 프로젝트
 
 ### Testing
 - **JUnit 5**: 테스트 프레임워크
-- **MockK**: Java Mocking 라이브러리
-- **SpringMockK**: Spring + MockK 통합
+- **Mockito**: Java Mocking 라이브러리
 
 ## 주요 기능
 
 ### 1단계 - 핵심 기능
 - ✅ Spring Boot + Gradle + Java 프로젝트 구조
 - ✅ 공통 응답 구조 (ApiResponse)
-- ✅ 전역 Exception Handler (@ControllerAdvice)
+- ✅ 전역 Exception Handler (@RestControllerAdvice)
 - ✅ H2 + JPA 기본 설정
 - ✅ Health Check API
 
 ### 2단계 - 고급 기능
-- ✅ 요청/응답 로깅 인터셉터 (상세 로깅)
+- ✅ 요청/응답 로깅 인터셉터 (1라인 로깅)
 - ✅ 헤더 컨텍스트 관리 (ThreadLocal 기반)
 - ✅ QueryDSL 설정
 - ✅ Redis 설정 (선택적)
 - ✅ RabbitMQ 설정 (선택적)
-- ✅ WebClient 및 RestTemplate 설정
+- ✅ WebClient 및 RestTemplate 설정 (Properties 기반)
 - ✅ Logback 설정 (파일 로깅, 로테이션)
 - ✅ 예제 도메인 (User CRUD API)
 - ✅ 테스트 코드
@@ -70,74 +69,73 @@ JAVA + Spring Boot 기반 백엔드 베이스 프로젝트
 
 ```
 src/main/java/com/hoji2/
-├── Hoji2Application.kt              # 애플리케이션 진입점
+├── Hoji2Application.java          # 애플리케이션 진입점
 │
 ├── domain/                         # 🔵 Domain Layer (Core Business Logic)
 │   ├── model/                      # 도메인 모델 (엔티티)
-│   │   └── User.kt                 # 사용자 도메인 모델
+│   │   └── User.java               # 사용자 도메인 모델
 │   ├── common/                     # 공통 도메인
-│   │   └── BaseEntity.kt           # 베이스 엔티티 (Auditing)
+│   │   └── BaseEntity.java         # 베이스 엔티티 (Auditing)
 │   └── port/                       # 포트 (인터페이스)
 │       ├── in/                     # Inbound Ports (Use Case 인터페이스)
-│       │   ├── CreateUserUseCase.kt
-│       │   ├── GetUserUseCase.kt
-│       │   ├── UpdateUserUseCase.kt
-│       │   └── DeleteUserUseCase.kt
+│       │   ├── CreateUserUseCase.java
+│       │   ├── GetUserUseCase.java
+│       │   ├── UpdateUserUseCase.java
+│       │   └── DeleteUserUseCase.java
 │       └── out/                    # Outbound Ports (Repository 인터페이스)
-│           └── UserPort.kt         # 사용자 영속성 포트
+│           └── UserPort.java       # 사용자 영속성 포트
 │
 ├── application/                    # 🟢 Application Layer (Use Case 구현)
 │   └── service/
-│       └── UserService.kt          # Use Case 구현체
+│       └── UserService.java        # Use Case 구현체
 │
 ├── adapter/                        # 🟡 Adapter Layer (외부 세계 연결)
 │   ├── in/                         # Inbound Adapters (입력)
 │   │   └── web/                    # REST API Adapter
-│   │       ├── UserController.kt   # REST 컨트롤러
+│   │       ├── UserController.java # REST 컨트롤러
 │   │       └── dto/                # Web DTO
-│   │           └── UserDto.kt      # 요청/응답 DTO
+│   │           └── UserDto.java    # 요청/응답 DTO
 │   └── out/                        # Outbound Adapters (출력)
 │       └── persistence/            # Persistence Adapter
-│           ├── UserJpaRepository.kt # JPA Repository
-│           └── UserPersistenceAdapter.kt # UserPort 구현체
+│           ├── UserJpaRepository.java         # JPA Repository
+│           └── UserPersistenceAdapter.java    # UserPort 구현체
 │
 ├── common/                         # 공통 모듈 (Infrastructure)
 │   ├── dto/                       # 공통 DTO
-│   │   ├── ApiResponse.kt         # API 응답 구조
-│   │   └── ResultCode.kt          # 응답 코드 정의
+│   │   ├── ApiResponse.java       # API 응답 구조
+│   │   └── ResultCode.java        # 응답 코드 정의
 │   ├── exception/                 # 예외 관리
-│   │   ├── BusinessException.kt   # 비즈니스 예외
-│   │   └── GlobalExceptionHandler.kt  # 전역 예외 처리
+│   │   ├── BusinessException.java           # 비즈니스 예외
+│   │   └── GlobalExceptionHandler.java      # 전역 예외 처리
 │   ├── logging/                   # 로깅
-│   │   ├── LoggingInterceptor.kt
-│   │   └── RequestResponseCachingFilter.kt
+│   │   ├── LoggingInterceptor.java
+│   │   └── RequestResponseCachingFilter.java
 │   ├── context/                   # 컨텍스트 관리
-│   │   ├── RequestContext.kt
-│   │   └── RequestContextInterceptor.kt
+│   │   ├── RequestContext.java
+│   │   └── RequestContextInterceptor.java
 │   ├── metrics/                   # 메트릭
-│   │   ├── CustomMetrics.kt
-│   │   └── MetricsInterceptor.kt
+│   │   ├── CustomMetrics.java
+│   │   └── MetricsInterceptor.java
 │   ├── health/                    # 헬스 체크
-│   │   └── CustomHealthIndicator.kt
+│   │   └── CustomHealthIndicator.java
 │   └── util/                      # 유틸리티
-│       ├── DateTimeUtils.kt
-│       └── JsonUtils.kt
+│       ├── DateTimeUtils.java
+│       └── JsonUtils.java
 │
 └── config/                        # 설정 (Infrastructure)
-    ├── JpaConfig.kt
-    ├── AuditConfig.kt
-    ├── QueryDslConfig.kt
-    ├── RedisConfig.kt
-    ├── RabbitMqConfig.kt
-    ├── WebClientConfig.kt
-    ├── RestTemplateConfig.kt
-    ├── WebMvcConfig.kt
-    ├── MetricsConfig.kt
-    ├── AsyncConfig.kt
-    ├── CorsConfig.kt
-    ├── SwaggerConfig.kt
+    ├── JpaConfig.java
+    ├── AuditConfig.java
+    ├── QueryDslConfig.java
+    ├── WebClientConfig.java
+    ├── RestTemplateConfig.java
+    ├── WebMvcConfig.java
+    ├── MetricsConfig.java
+    ├── AsyncConfig.java
+    ├── CorsConfig.java
+    ├── SwaggerConfig.java
     └── properties/
-        └── LoggingProperties.kt
+        ├── LoggingProperties.java
+        └── HttpClientProperties.java
 ```
 
 ## Hexagonal Architecture (포트와 어댑터)
@@ -218,42 +216,56 @@ src/main/java/com/hoji2/
 
 ```java
 // 1. Domain: Use Case 인터페이스 정의 (Port)
-interface CreateUserUseCase {
-    fun createUser(command: CreateUserCommand): User
+public interface CreateUserUseCase {
+    User createUser(String username, String email, String name);
 }
 
 // 2. Application: Use Case 구현 (비즈니스 로직)
 @Service
-class UserService(
-    private val userPort: UserPort  // Outbound Port
-) : CreateUserUseCase {
-    override fun createUser(command: CreateUserCommand): User {
+@RequiredArgsConstructor
+public class UserService implements CreateUserUseCase {
+    private final UserPort userPort;  // Outbound Port
+
+    @Override
+    public User createUser(String username, String email, String name) {
         // 비즈니스 규칙 적용
-        validateUniqueUsername(command.username)
-        val user = User.create(command)
-        return userPort.save(user)
+        validateUniqueUsername(username);
+        User user = User.builder()
+                .username(username)
+                .email(email)
+                .name(name)
+                .build();
+        return userPort.save(user);
     }
 }
 
 // 3. Adapter: REST API (Inbound Adapter)
 @RestController
-class UserController(
-    private val createUserUseCase: CreateUserUseCase  // Use Case 주입
-) {
+@RequiredArgsConstructor
+public class UserController {
+    private final CreateUserUseCase createUserUseCase;  // Use Case 주입
+
     @PostMapping("/users")
-    fun createUser(@RequestBody request: CreateUserRequest) {
-        val command = request.toCommand()
-        val user = createUserUseCase.createUser(command)
-        return UserResponse.from(user)
+    public ApiResponse<UserDto.Response> createUser(@RequestBody UserDto.CreateRequest request) {
+        User user = createUserUseCase.createUser(
+            request.getUsername(),
+            request.getEmail(),
+            request.getName()
+        );
+        return ApiResponse.success(UserDto.Response.from(user));
     }
 }
 
 // 4. Adapter: Persistence (Outbound Adapter)
 @Component
-class UserPersistenceAdapter(
-    private val jpaRepository: UserJpaRepository
-) : UserPort {  // Outbound Port 구현
-    override fun save(user: User) = jpaRepository.save(user)
+@RequiredArgsConstructor
+public class UserPersistenceAdapter implements UserPort {  // Outbound Port 구현
+    private final UserJpaRepository jpaRepository;
+
+    @Override
+    public User save(User user) {
+        return jpaRepository.save(user);
+    }
 }
 ```
 
@@ -326,7 +338,7 @@ GET /actuator/health/readiness    # Kubernetes Readiness Probe
     "custom": {
       "status": "UP",
       "details": {
-        "application": "hoji",
+        "application": "hoji2",
         "status": "healthy",
         "timestamp": "2024-01-01T00:00:00"
       }
@@ -384,6 +396,25 @@ H2 콘솔 접근 (환경별로 다름):
 | `application-dev.yml` | Dev | 개발 서버 (H2 콘솔, 적당한 로깅) |
 | `application-prod.yml` | Prod | 운영 서버 (보안 강화, 최소 로깅, 에러 정보 비노출) |
 
+### HTTP Client 설정 (Properties 기반)
+
+HTTP Client 타임아웃 값을 `application.yml`에서 관리합니다:
+
+```yaml
+hoji:
+  http-client:
+    web-client:
+      max-connections: 100
+      max-idle-time-seconds: 20
+      max-life-time-seconds: 60
+      pending-acquire-timeout-seconds: 60
+      evict-in-background-seconds: 120
+      response-timeout-seconds: 30
+    rest-template:
+      connect-timeout-seconds: 5
+      read-timeout-seconds: 30
+```
+
 ### 환경별 주요 차이점
 
 #### Local 환경
@@ -419,9 +450,18 @@ H2 콘솔 접근 (환경별로 다름):
 
 ## 로깅
 
+### 1라인 로깅 (터미널 모니터링 최적화)
+
+요청/응답 로그가 1라인으로 출력되어 터미널 모니터링 및 로그 파싱이 용이합니다:
+
+```
+[REQUEST] method=GET uri=/api/v1/users query=page=1 headers={authorization=***MASKED***, content-type=application/json} body={"name":"test"}
+[RESPONSE] method=GET uri=/api/v1/users status=200 duration=15ms body={"success":true,"data":[...]}
+```
+
 ### 로그 파일
-- 일반 로그: `logs/hoji.log` (또는 환경별 `logs/hoji-{profile}.log`)
-- 에러 로그: `logs/hoji-error.log`
+- 일반 로그: `logs/hoji2-{profile}.log`
+- 에러 로그: `logs/hoji2-error.log`
 - 로테이션: 10MB 단위로 파일 분할
 - 보관 기간: 최대 30일
 
@@ -472,11 +512,12 @@ hoji:
 ### 4. 전역 예외 처리
 `@RestControllerAdvice`를 통해 모든 예외를 일관되게 처리합니다.
 
-### 5. 요청/응답 로깅
-모든 HTTP 요청과 응답을 자동으로 로깅합니다:
+### 5. 요청/응답 로깅 (1라인)
+모든 HTTP 요청과 응답을 1라인으로 자동 로깅합니다:
 - 민감한 헤더는 자동 마스킹 (설정 가능)
 - 요청/응답 본문 캐싱 및 로깅
 - 처리 시간 측정
+- 터미널 모니터링 및 로그 파싱 용이
 
 ### 6. 헤더 컨텍스트 관리
 `X-Request-ID`, `X-User-ID` 등의 헤더를 ThreadLocal에 저장하여 전역에서 접근 가능합니다.
@@ -516,23 +557,16 @@ hoji:
 - `environment`: 환경 (dev, prod 등)
 - `region`: 리전 (선택적)
 
-#### Kubernetes 배포 예시
-`k8s/deployment.yml` 파일을 참고하세요:
-- 3개의 레플리카로 실행
-- Prometheus 자동 스크래핑 설정
-- 각 Pod의 이름이 INSTANCE_ID로 주입
-- Liveness/Readiness 프로브 설정
-
 #### Prometheus 쿼리 예시
 ```promql
 # 전체 인스턴스 합산
-sum(api_calls_total{application="hoji"})
+sum(api_calls_total{application="hoji2"})
 
 # 인스턴스별 조회
-api_calls_total{application="hoji",instance=~".*"}
+api_calls_total{application="hoji2",instance=~".*"}
 
 # 특정 인스턴스만
-api_calls_total{application="hoji",instance="hoji-api-0"}
+api_calls_total{application="hoji2",instance="hoji2-api-0"}
 
 # 평균 응답 시간
 rate(api_processing_time_sum[5m]) / rate(api_processing_time_count[5m])
@@ -547,12 +581,15 @@ rate(api_processing_time_sum[5m]) / rate(api_processing_time_count[5m])
 #### 사용 예시
 ```java
 @Service
-class YourService(private val customMetrics: CustomMetrics) {
-    fun processOrder(order: Order) {
-        customMetrics.time("order.processing") {
+@RequiredArgsConstructor
+public class YourService {
+    private final CustomMetrics customMetrics;
+
+    public void processOrder(Order order) {
+        customMetrics.time("order.processing", () -> {
             // 비즈니스 로직
-            customMetrics.incrementBusinessEvent("order.created")
-        }
+            customMetrics.incrementBusinessEvent("order.created");
+        });
     }
 }
 ```
@@ -561,7 +598,7 @@ class YourService(private val customMetrics: CustomMetrics) {
 모든 엔티티에 자동으로 생성/수정 정보를 추적합니다:
 ```java
 @Entity
-class YourEntity : BaseEntity() {
+public class YourEntity extends BaseEntity {
     // createdAt, updatedAt, createdBy, updatedBy는 자동 관리됨
 }
 ```
@@ -575,9 +612,9 @@ class YourEntity : BaseEntity() {
 `@Async` 어노테이션으로 비동기 작업 처리:
 ```java
 @Service
-class NotificationService {
+public class NotificationService {
     @Async
-    fun sendEmail(to: String, subject: String) {
+    public void sendEmail(String to, String subject) {
         // 비동기로 실행됨
     }
 }
@@ -589,3 +626,6 @@ ThreadPool 설정:
 - Queue Capacity: 25
 - Graceful Shutdown 지원
 
+## 라이센스
+
+MIT License

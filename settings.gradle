@@ -5,4 +5,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "hoji2"
+rootProject.name = 'hoji2'
