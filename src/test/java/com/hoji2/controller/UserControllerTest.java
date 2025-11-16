@@ -1,12 +1,10 @@
-package com.hoji2.adapter.in.web;
+package com.hoji2.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hoji2.adapter.in.web.dto.UserDto;
-import com.hoji2.domain.model.User;
-import com.hoji2.domain.port.in.CreateUserUseCase;
-import com.hoji2.domain.port.in.DeleteUserUseCase;
-import com.hoji2.domain.port.in.GetUserUseCase;
-import com.hoji2.domain.port.in.UpdateUserUseCase;
+import com.hoji2.dto.request.UserCreateRequest;
+import com.hoji2.dto.request.UserUpdateRequest;
+import com.hoji2.entity.User;
+import com.hoji2.service.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,22 +34,13 @@ class UserControllerTest {
     private ObjectMapper objectMapper;
 
     @MockBean
-    private CreateUserUseCase createUserUseCase;
-
-    @MockBean
-    private GetUserUseCase getUserUseCase;
-
-    @MockBean
-    private UpdateUserUseCase updateUserUseCase;
-
-    @MockBean
-    private DeleteUserUseCase deleteUserUseCase;
+    private UserService userService;
 
     @Test
     @DisplayName("사용자 생성 API 테스트")
     void createUser() throws Exception {
         // given
-        UserDto.CreateRequest request = UserDto.CreateRequest.builder()
+        UserCreateRequest request = UserCreateRequest.builder()
                 .username("testuser")
                 .email("test@example.com")
                 .name("Test User")
@@ -63,7 +52,7 @@ class UserControllerTest {
                 .name("Test User")
                 .build();
 
-        given(createUserUseCase.createUser(any(), any(), any())).willReturn(user);
+        given(userService.createUser(any(), any(), any())).willReturn(user);
 
         // when & then
         mockMvc.perform(post("/api/v1/users")
@@ -84,7 +73,7 @@ class UserControllerTest {
                 .name("Test User")
                 .build();
 
-        given(getUserUseCase.getUser(anyLong())).willReturn(user);
+        given(userService.getUser(anyLong())).willReturn(user);
 
         // when & then
         mockMvc.perform(get("/api/v1/users/1"))
@@ -109,7 +98,7 @@ class UserControllerTest {
                 .name("Test User 2")
                 .build();
 
-        given(getUserUseCase.getAllUsers()).willReturn(Arrays.asList(user1, user2));
+        given(userService.getAllUsers()).willReturn(Arrays.asList(user1, user2));
 
         // when & then
         mockMvc.perform(get("/api/v1/users"))
@@ -122,7 +111,7 @@ class UserControllerTest {
     @DisplayName("사용자 수정 API 테스트")
     void updateUser() throws Exception {
         // given
-        UserDto.UpdateRequest request = UserDto.UpdateRequest.builder()
+        UserUpdateRequest request = UserUpdateRequest.builder()
                 .email("newemail@example.com")
                 .name("New Name")
                 .build();
@@ -133,7 +122,7 @@ class UserControllerTest {
                 .name("New Name")
                 .build();
 
-        given(updateUserUseCase.updateUser(anyLong(), any(), any())).willReturn(user);
+        given(userService.updateUser(anyLong(), any(), any())).willReturn(user);
 
         // when & then
         mockMvc.perform(put("/api/v1/users/1")
@@ -148,7 +137,7 @@ class UserControllerTest {
     @DisplayName("사용자 삭제 API 테스트")
     void deleteUser() throws Exception {
         // given
-        doNothing().when(deleteUserUseCase).deleteUser(anyLong());
+        doNothing().when(userService).deleteUser(anyLong());
 
         // when & then
         mockMvc.perform(delete("/api/v1/users/1"))

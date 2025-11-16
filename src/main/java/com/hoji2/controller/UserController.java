@@ -1,12 +1,11 @@
-package com.hoji2.adapter.in.web;
+package com.hoji2.controller;
 
-import com.hoji2.adapter.in.web.dto.UserDto;
 import com.hoji2.common.dto.ApiResponse;
-import com.hoji2.domain.model.User;
-import com.hoji2.domain.port.in.CreateUserUseCase;
-import com.hoji2.domain.port.in.DeleteUserUseCase;
-import com.hoji2.domain.port.in.GetUserUseCase;
-import com.hoji2.domain.port.in.UpdateUserUseCase;
+import com.hoji2.dto.request.UserCreateRequest;
+import com.hoji2.dto.request.UserUpdateRequest;
+import com.hoji2.dto.response.UserResponse;
+import com.hoji2.entity.User;
+import com.hoji2.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,35 +28,32 @@ import java.util.stream.Collectors;
 @Tag(name = "User", description = "사용자 API")
 public class UserController {
 
-    private final CreateUserUseCase createUserUseCase;
-    private final GetUserUseCase getUserUseCase;
-    private final UpdateUserUseCase updateUserUseCase;
-    private final DeleteUserUseCase deleteUserUseCase;
+    private final UserService userService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "사용자 생성", description = "새로운 사용자를 생성합니다.")
-    public ApiResponse<UserDto.Response> createUser(
-            @Valid @RequestBody UserDto.CreateRequest request) {
+    public ApiResponse<UserResponse> createUser(
+            @Valid @RequestBody UserCreateRequest request) {
         log.info("Create user request: {}", request.getUsername());
 
-        User user = createUserUseCase.createUser(
+        User user = userService.createUser(
                 request.getUsername(),
                 request.getEmail(),
                 request.getName()
         );
 
-        return ApiResponse.success(UserDto.Response.from(user));
+        return ApiResponse.success(UserResponse.from(user));
     }
 
     @GetMapping
     @Operation(summary = "사용자 목록 조회", description = "모든 사용자 목록을 조회합니다.")
-    public ApiResponse<List<UserDto.Response>> getAllUsers() {
+    public ApiResponse<List<UserResponse>> getAllUsers() {
         log.info("Get all users request");
 
-        List<User> users = getUserUseCase.getAllUsers();
-        List<UserDto.Response> responses = users.stream()
-                .map(UserDto.Response::from)
+        List<User> users = userService.getAllUsers();
+        List<UserResponse> responses = users.stream()
+                .map(UserResponse::from)
                 .collect(Collectors.toList());
 
         return ApiResponse.success(responses);
@@ -65,30 +61,30 @@ public class UserController {
 
     @GetMapping("/{id}")
     @Operation(summary = "사용자 조회", description = "ID로 사용자를 조회합니다.")
-    public ApiResponse<UserDto.Response> getUser(
+    public ApiResponse<UserResponse> getUser(
             @Parameter(description = "사용자 ID", required = true)
             @PathVariable Long id) {
         log.info("Get user request: id={}", id);
 
-        User user = getUserUseCase.getUser(id);
-        return ApiResponse.success(UserDto.Response.from(user));
+        User user = userService.getUser(id);
+        return ApiResponse.success(UserResponse.from(user));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "사용자 수정", description = "사용자 정보를 수정합니다.")
-    public ApiResponse<UserDto.Response> updateUser(
+    public ApiResponse<UserResponse> updateUser(
             @Parameter(description = "사용자 ID", required = true)
             @PathVariable Long id,
-            @Valid @RequestBody UserDto.UpdateRequest request) {
+            @Valid @RequestBody UserUpdateRequest request) {
         log.info("Update user request: id={}", id);
 
-        User user = updateUserUseCase.updateUser(
+        User user = userService.updateUser(
                 id,
                 request.getEmail(),
                 request.getName()
         );
 
-        return ApiResponse.success(UserDto.Response.from(user));
+        return ApiResponse.success(UserResponse.from(user));
     }
 
     @DeleteMapping("/{id}")
@@ -99,7 +95,7 @@ public class UserController {
             @PathVariable Long id) {
         log.info("Delete user request: id={}", id);
 
-        deleteUserUseCase.deleteUser(id);
+        userService.deleteUser(id);
         return ApiResponse.success();
     }
 }

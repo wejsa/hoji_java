@@ -1,6 +1,6 @@
-package com.hoji2.domain.model;
+package com.hoji2.entity;
 
-import com.hoji2.domain.common.BaseEntity;
+import com.hoji2.entity.common.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -8,7 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * 사용자 도메인 모델
+ * 사용자 엔티티
  */
 @Entity
 @Table(name = "users")

@@ -1,14 +1,14 @@
-package com.hoji2.adapter.out.persistence;
+package com.hoji2.repository;
 
-import com.hoji2.domain.model.User;
+import com.hoji2.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
 /**
- * 사용자 JPA Repository
+ * 사용자 Repository
  */
-public interface UserJpaRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
     Optional<User> findByEmail(String email);
     boolean existsByUsername(String username);

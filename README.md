@@ -8,7 +8,7 @@ JAVA + Spring Boot 기반 백엔드 베이스 프로젝트
 - **Java**: 21 (LTS)
 - **Spring Boot**: 3.3.5
 - **Gradle**: 8.11 (Groovy DSL)
-- **Architecture**: Hexagonal Architecture (Ports & Adapters)
+- **Architecture**: Layered Architecture (계층형 아키텍처)
 
 ### Database & ORM
 - **H2**: 인메모리 데이터베이스 (개발/테스트용)
@@ -65,40 +65,34 @@ JAVA + Spring Boot 기반 백엔드 베이스 프로젝트
 - ✅ 유틸리티 (DateTimeUtils, JsonUtils)
 - ✅ Swagger 커스터마이징
 
-## 프로젝트 구조 (Hexagonal Architecture)
+## 프로젝트 구조 (Layered Architecture)
 
 ```
 src/main/java/com/hoji2/
 ├── Hoji2Application.java          # 애플리케이션 진입점
 │
-├── domain/                         # 🔵 Domain Layer (Core Business Logic)
-│   ├── model/                      # 도메인 모델 (엔티티)
-│   │   └── User.java               # 사용자 도메인 모델
-│   ├── common/                     # 공통 도메인
-│   │   └── BaseEntity.java         # 베이스 엔티티 (Auditing)
-│   └── port/                       # 포트 (인터페이스)
-│       ├── in/                     # Inbound Ports (Use Case 인터페이스)
-│       │   ├── CreateUserUseCase.java
-│       │   ├── GetUserUseCase.java
-│       │   ├── UpdateUserUseCase.java
-│       │   └── DeleteUserUseCase.java
-│       └── out/                    # Outbound Ports (Repository 인터페이스)
-│           └── UserPort.java       # 사용자 영속성 포트
+├── controller/                     # 🔵 Presentation Layer (프레젠테이션 계층)
+│   └── UserController.java         # REST API 컨트롤러
 │
-├── application/                    # 🟢 Application Layer (Use Case 구현)
-│   └── service/
-│       └── UserService.java        # Use Case 구현체
+├── service/                        # 🟢 Business Logic Layer (비즈니스 로직 계층)
+│   ├── UserService.java            # Service 인터페이스
+│   └── impl/                       # Service 구현체
+│       └── UserServiceImpl.java    # 비즈니스 로직 구현
 │
-├── adapter/                        # 🟡 Adapter Layer (외부 세계 연결)
-│   ├── in/                         # Inbound Adapters (입력)
-│   │   └── web/                    # REST API Adapter
-│   │       ├── UserController.java # REST 컨트롤러
-│   │       └── dto/                # Web DTO
-│   │           └── UserDto.java    # 요청/응답 DTO
-│   └── out/                        # Outbound Adapters (출력)
-│       └── persistence/            # Persistence Adapter
-│           ├── UserJpaRepository.java         # JPA Repository
-│           └── UserPersistenceAdapter.java    # UserPort 구현체
+├── repository/                     # 🟡 Data Access Layer (데이터 접근 계층)
+│   └── UserRepository.java         # JPA Repository
+│
+├── entity/                         # 🟤 Domain Model (도메인 모델)
+│   ├── User.java                   # User 엔티티
+│   └── common/                     # 공통 엔티티
+│       └── BaseEntity.java         # 베이스 엔티티 (Auditing)
+│
+├── dto/                           # Data Transfer Objects
+│   ├── request/                   # 요청 DTO
+│   │   ├── UserCreateRequest.java
+│   │   └── UserUpdateRequest.java
+│   └── response/                  # 응답 DTO
+│       └── UserResponse.java
 │
 ├── common/                         # 공통 모듈 (Infrastructure)
 │   ├── dto/                       # 공통 DTO
@@ -138,133 +132,156 @@ src/main/java/com/hoji2/
         └── HttpClientProperties.java
 ```
 
-## Hexagonal Architecture (포트와 어댑터)
+## Layered Architecture (계층형 아키텍처)
 
 ### 아키텍처 개요
 
-이 프로젝트는 **Hexagonal Architecture (육각형 아키텍처)**를 적용하여 비즈니스 로직을 외부 기술로부터 독립시켰습니다.
+이 프로젝트는 **Layered Architecture (계층형 아키텍처)**를 적용하여 각 계층의 책임을 명확히 분리하고 유지보수성을 높였습니다.
 
 ```
                     ┌─────────────────────────────┐
-                    │   Inbound Adapters (입력)    │
-                    │  - REST Controllers          │
-                    │  - GraphQL (future)          │
-                    │  - Message Listeners         │
+                    │   Presentation Layer        │
+                    │   (프레젠테이션 계층)           │
+                    │  - Controllers               │
+                    │  - REST API Endpoints        │
                     └──────────┬──────────────────┘
                                │
                     ┌──────────▼──────────────────┐
-                    │    Inbound Ports (입력포트)   │
-                    │  - Use Case Interfaces      │
-                    └──────────┬──────────────────┘
-                               │
-         ┌─────────────────────▼─────────────────────┐
-         │          Domain Layer (핵심 비즈니스)        │
-         │  - Domain Models (엔티티)                   │
-         │  - Business Rules                          │
-         │  - Port Interfaces                         │
-         └─────────────────────┬─────────────────────┘
-                               │
-                    ┌──────────▼──────────────────┐
-                    │  Outbound Ports (출력포트)    │
-                    │  - Repository Interfaces    │
-                    │  - External API Interfaces  │
+                    │   Business Logic Layer      │
+                    │   (비즈니스 로직 계층)          │
+                    │  - Services (Interface)     │
+                    │  - Service Implementations  │
+                    │  - Business Rules           │
                     └──────────┬──────────────────┘
                                │
                     ┌──────────▼──────────────────┐
-                    │  Outbound Adapters (출력)    │
-                    │  - JPA Repositories         │
-                    │  - REST Clients             │
-                    │  - Message Publishers       │
+                    │   Data Access Layer         │
+                    │   (데이터 접근 계층)            │
+                    │  - Repositories             │
+                    │  - JPA/QueryDSL             │
+                    └──────────┬──────────────────┘
+                               │
+                    ┌──────────▼──────────────────┐
+                    │   Domain Model              │
+                    │   (도메인 모델)                │
+                    │  - Entities                 │
+                    │  - Value Objects            │
                     └─────────────────────────────┘
 ```
 
 ### 레이어별 책임
 
-#### 1. Domain Layer (🔵 Core)
-- **위치**: `domain/`
-- **책임**: 핵심 비즈니스 로직, 엔티티, 도메인 규칙
-- **의존성**: 외부 프레임워크에 의존하지 않음
+#### 1. Presentation Layer (🔵 프레젠테이션 계층)
+- **위치**: `controller/`
+- **책임**: HTTP 요청/응답 처리, DTO 변환, 입력 검증
+- **의존성**: Service Layer에 의존
 - **구성요소**:
-  - `model/`: 도메인 엔티티 (User, Product 등)
-  - `port/in/`: Use Case 인터페이스 (비즈니스 기능 정의)
-  - `port/out/`: 영속성/외부 시스템 인터페이스
+  - `*Controller.java`: REST API 컨트롤러
+  - 요청 매핑, 응답 반환, 예외 처리
 
-#### 2. Application Layer (🟢 Use Cases)
-- **위치**: `application/`
-- **책임**: Use Case 구현, 비즈니스 로직 조율
-- **의존성**: Domain Layer에만 의존
+#### 2. Business Logic Layer (🟢 비즈니스 로직 계층)
+- **위치**: `service/`, `service/impl/`
+- **책임**: 비즈니스 로직 구현, 트랜잭션 관리, 도메인 규칙 적용
+- **의존성**: Repository Layer에 의존
 - **구성요소**:
-  - `service/`: Use Case 구현체 (Inbound Port 구현)
+  - `*Service.java`: 서비스 인터페이스
+  - `*ServiceImpl.java`: 서비스 구현체
+  - 비즈니스 규칙 검증 및 처리
 
-#### 3. Adapter Layer (🟡 Infrastructure)
-- **위치**: `adapter/`
-- **책임**: 외부 세계와의 연결 (HTTP, DB, 메시징 등)
-- **의존성**: Domain과 Application에 의존
+#### 3. Data Access Layer (🟡 데이터 접근 계층)
+- **위치**: `repository/`
+- **책임**: 데이터베이스 CRUD 작업, 쿼리 실행
+- **의존성**: Entity Layer에 의존
 - **구성요소**:
-  - `in/web/`: REST API 컨트롤러 (Inbound Adapter)
-  - `out/persistence/`: JPA Repository 구현 (Outbound Adapter)
+  - `*Repository.java`: JPA Repository 인터페이스
+  - Spring Data JPA를 통한 데이터 액세스
 
-### 헥사고날 아키텍처의 장점
+#### 4. Domain Model (🟤 도메인 모델)
+- **위치**: `entity/`
+- **책임**: 도메인 객체 정의, 비즈니스 상태 관리
+- **의존성**: 외부 레이어에 의존하지 않음
+- **구성요소**:
+  - `*Entity.java`: JPA 엔티티
+  - `BaseEntity.java`: 공통 엔티티 (Auditing)
 
-✅ **테스트 용이성**: 비즈니스 로직을 프레임워크 없이 테스트 가능
-✅ **유연성**: DB, 프레임워크를 쉽게 교체 가능 (JPA → MongoDB)
-✅ **독립성**: 비즈니스 로직이 외부 기술에 의존하지 않음
-✅ **명확한 경계**: 각 레이어의 책임이 명확하게 분리됨
-✅ **확장성**: 새로운 Adapter 추가 용이 (GraphQL, gRPC 등)
+### 계층형 아키텍처의 장점
 
-### Use Case 예시
+✅ **단순성**: 직관적이고 이해하기 쉬운 구조
+✅ **명확한 분리**: 각 계층의 책임이 명확하게 구분됨
+✅ **유지보수성**: 계층별로 독립적인 수정 가능
+✅ **테스트 용이성**: 각 계층을 독립적으로 테스트 가능
+✅ **널리 사용됨**: 업계 표준으로 많은 개발자들에게 친숙함
+✅ **빠른 개발**: 복잡한 추상화 없이 빠르게 개발 가능
+
+### 구현 예시
 
 ```java
-// 1. Domain: Use Case 인터페이스 정의 (Port)
-public interface CreateUserUseCase {
-    User createUser(String username, String email, String name);
+// 1. Entity: 도메인 모델
+@Entity
+@Table(name = "users")
+public class User extends BaseEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String username;
+
+    @Column(nullable = false)
+    private String email;
+
+    // 도메인 로직
+    public void update(String email, String name) {
+        this.email = email;
+        this.name = name;
+    }
 }
 
-// 2. Application: Use Case 구현 (비즈니스 로직)
+// 2. Repository: 데이터 접근
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByUsername(String username);
+    boolean existsByEmail(String email);
+}
+
+// 3. Service: 비즈니스 로직
 @Service
 @RequiredArgsConstructor
-public class UserService implements CreateUserUseCase {
-    private final UserPort userPort;  // Outbound Port
+public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
 
+    @Transactional
     @Override
     public User createUser(String username, String email, String name) {
-        // 비즈니스 규칙 적용
-        validateUniqueUsername(username);
+        // 비즈니스 규칙 검증
+        if (userRepository.existsByEmail(email)) {
+            throw new BusinessException("Email already exists");
+        }
+
+        // 엔티티 생성 및 저장
         User user = User.builder()
                 .username(username)
                 .email(email)
                 .name(name)
                 .build();
-        return userPort.save(user);
+        return userRepository.save(user);
     }
 }
 
-// 3. Adapter: REST API (Inbound Adapter)
+// 4. Controller: 프레젠테이션
 @RestController
+@RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
 public class UserController {
-    private final CreateUserUseCase createUserUseCase;  // Use Case 주입
+    private final UserService userService;
 
-    @PostMapping("/users")
-    public ApiResponse<UserDto.Response> createUser(@RequestBody UserDto.CreateRequest request) {
-        User user = createUserUseCase.createUser(
+    @PostMapping
+    public ApiResponse<UserResponse> createUser(@Valid @RequestBody UserCreateRequest request) {
+        User user = userService.createUser(
             request.getUsername(),
             request.getEmail(),
             request.getName()
         );
-        return ApiResponse.success(UserDto.Response.from(user));
-    }
-}
-
-// 4. Adapter: Persistence (Outbound Adapter)
-@Component
-@RequiredArgsConstructor
-public class UserPersistenceAdapter implements UserPort {  // Outbound Port 구현
-    private final UserJpaRepository jpaRepository;
-
-    @Override
-    public User save(User user) {
-        return jpaRepository.save(user);
+        return ApiResponse.success(UserResponse.from(user));
     }
 }
 ```

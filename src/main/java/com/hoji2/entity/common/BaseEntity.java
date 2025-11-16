@@ -1,4 +1,4 @@
-package com.hoji2.domain.common;
+package com.hoji2.entity.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

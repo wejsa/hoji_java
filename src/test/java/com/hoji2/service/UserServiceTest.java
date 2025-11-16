@@ -1,8 +1,9 @@
-package com.hoji2.application.service;
+package com.hoji2.service;
 
 import com.hoji2.common.exception.BusinessException;
-import com.hoji2.domain.model.User;
-import com.hoji2.domain.port.out.UserPort;
+import com.hoji2.entity.User;
+import com.hoji2.repository.UserRepository;
+import com.hoji2.service.impl.UserServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,10 +28,10 @@ import static org.mockito.Mockito.*;
 class UserServiceTest {
 
     @Mock
-    private UserPort userPort;
+    private UserRepository userRepository;
 
     @InjectMocks
-    private UserService userService;
+    private UserServiceImpl userService;
 
     private User testUser;
 
@@ -47,9 +48,9 @@ class UserServiceTest {
     @DisplayName("사용자 생성 성공")
     void createUser_Success() {
         // given
-        given(userPort.existsByUsername(anyString())).willReturn(false);
-        given(userPort.existsByEmail(anyString())).willReturn(false);
-        given(userPort.save(any(User.class))).willReturn(testUser);
+        given(userRepository.existsByUsername(anyString())).willReturn(false);
+        given(userRepository.existsByEmail(anyString())).willReturn(false);
+        given(userRepository.save(any(User.class))).willReturn(testUser);
 
         // when
         User created = userService.createUser("testuser", "test@example.com", "Test User");
@@ -57,14 +58,14 @@ class UserServiceTest {
         // then
         assertThat(created).isNotNull();
         assertThat(created.getUsername()).isEqualTo("testuser");
-        verify(userPort, times(1)).save(any(User.class));
+        verify(userRepository, times(1)).save(any(User.class));
     }
 
     @Test
     @DisplayName("사용자 생성 실패 - 중복된 사용자명")
     void createUser_FailDuplicateUsername() {
         // given
-        given(userPort.existsByUsername(anyString())).willReturn(true);
+        given(userRepository.existsByUsername(anyString())).willReturn(true);
 
         // when & then
         assertThatThrownBy(() ->
@@ -76,7 +77,7 @@ class UserServiceTest {
     @DisplayName("사용자 조회 성공")
     void getUser_Success() {
         // given
-        given(userPort.findById(1L)).willReturn(Optional.of(testUser));
+        given(userRepository.findById(1L)).willReturn(Optional.of(testUser));
 
         // when
         User found = userService.getUser(1L);
@@ -90,7 +91,7 @@ class UserServiceTest {
     @DisplayName("사용자 조회 실패 - 존재하지 않는 사용자")
     void getUser_FailNotFound() {
         // given
-        given(userPort.findById(1L)).willReturn(Optional.empty());
+        given(userRepository.findById(1L)).willReturn(Optional.empty());
 
         // when & then
         assertThatThrownBy(() -> userService.getUser(1L))
@@ -106,7 +107,7 @@ class UserServiceTest {
                 .email("test2@example.com")
                 .name("Test User 2")
                 .build();
-        given(userPort.findAll()).willReturn(Arrays.asList(testUser, user2));
+        given(userRepository.findAll()).willReturn(Arrays.asList(testUser, user2));
 
         // when
         List<User> users = userService.getAllUsers();
@@ -119,13 +120,13 @@ class UserServiceTest {
     @DisplayName("사용자 삭제 성공")
     void deleteUser_Success() {
         // given
-        given(userPort.findById(1L)).willReturn(Optional.of(testUser));
-        doNothing().when(userPort).deleteById(1L);
+        given(userRepository.findById(1L)).willReturn(Optional.of(testUser));
+        doNothing().when(userRepository).deleteById(1L);
 
         // when
         userService.deleteUser(1L);
 
         // then
-        verify(userPort, times(1)).deleteById(1L);
+        verify(userRepository, times(1)).deleteById(1L);
     }
 }
