@@ -1,0 +1,61 @@
+spring:
+  # H2 Database 설정 (운영에서는 실제 DB로 교체 필요)
+  datasource:
+    url: jdbc:h2:mem:hoji
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: false  # 운영 환경에서는 비활성화
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  # 로깅 레벨 - 최소화
+  logging:
+    level:
+      root: WARN
+      com.hoji2: INFO
+      org.springframework.web: WARN
+      org.hibernate.SQL: WARN
+
+# Actuator 설정 - 최소한의 엔드포인트만 노출
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+
+# Server 설정
+server:
+  error:
+    include-stacktrace: never
+    include-exception: false
+    include-message: never
+    include-binding-errors: never
+  compression:
+    enabled: true
+  http2:
+    enabled: true
+
+# 로깅 설정
+hoji:
+  logging:
+    enabled: true
+    max-body-length: 500
+    sensitive-headers:
+      - authorization
+      - cookie
+      - x-api-key
+      - x-auth-token
+      - set-cookie
